@@ -373,10 +373,12 @@ class PodcastProcessor:
                 final_chunks.append(new_path)
 
             # Set genre and title for all chunks
-            for chunk_path in final_chunks:
+            track_total = len(final_chunks)
+            for track_number, chunk_path in enumerate(final_chunks, start=1):
                 self._set_genre_podcast(chunk_path)
                 # Set title tag to match the filename (without extension)
                 self._set_title_tag(chunk_path, chunk_path.stem)
+                self._set_track_number(chunk_path, track_number, track_total)
 
             return final_chunks
             
@@ -564,6 +566,25 @@ class PodcastProcessor:
             logging.debug(f"Set title to '{title}' for {file_path.name}")
         except Exception as e:
             logging.warning(f"Failed to set title for {file_path.name}: {e}")
+
+    @staticmethod
+    def _set_track_number(file_path: Path, track_number: int, track_total: int):
+        """Set sequential track number and total tags for a split OPUS chunk."""
+        try:
+            audio = MutagenFile(file_path, easy=False)
+            if audio is None or audio.tags is None:
+                logging.warning(f"Cannot set track number for {file_path.name}: Unable to read tags")
+                return
+
+            # Opus files use Vorbis comments for these conventional fields.
+            audio.tags["TRACKNUMBER"] = str(track_number)
+            audio.tags["TRACKTOTAL"] = str(track_total)
+            audio.save()
+            logging.debug(
+                f"Set track number to {track_number}/{track_total} for {file_path.name}"
+            )
+        except Exception as e:
+            logging.warning(f"Failed to set track number for {file_path.name}: {e}")
 
     @staticmethod
     def _cleanup_leftovers(source_dir: Path):

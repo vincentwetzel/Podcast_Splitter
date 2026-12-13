@@ -8,6 +8,7 @@ Splits podcast audio into 10-minute segments, converts processed audio to OPUS, 
 - **OPUS output**: Short files are converted to `.opus`; long files are split into `.opus` chunks encoded with FFmpeg's `libopus` encoder at 128 kbps. Conversion is lossy.
 - **Audio stream selection**: Video inputs contribute their first audio stream; video and subtitle streams are not included in the output.
 - **Metadata and naming**: Reads available album/title and artist metadata. When a usable title is missing, it derives one from the filename and removes trailing bracketed details. Windows short-name aliases such as `THEEVE~1` are ignored.
+- **Split track metadata**: Numbered chunks receive `TRACKNUMBER` values starting at 1 and a `TRACKTOTAL` value equal to the number of chunks.
 - **Organization**: Moves processed OPUS files into album-named folders.
 - **Recycle bin**: Sends original files to the recycle bin after successful processing and organization.
 - **Timestamp naming**: Split files include start/end timestamps, for example `podcast_00m_00s__10m_00s.opus`.
